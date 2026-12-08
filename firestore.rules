@@ -1,0 +1,63 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable validation primitives
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'tanishq1718.kankaria@gmail.com';
+    }
+
+    function isValidRating(val) {
+      return (val is int || val is float)
+        && val >= 0
+        && val <= 5
+        && math.abs(val * 10 - math.round(val * 10)) < 0.001;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['parentName', 'rating', 'comment', 'createdAt'])
+        && data.keys().hasOnly(['parentName', 'rating', 'comment', 'createdAt'])
+        && data.parentName is string
+        && data.parentName.size() >= 1
+        && data.parentName.size() <= 80
+        && isValidRating(data.rating)
+        && data.comment is string
+        && data.comment.size() >= 1
+        && data.comment.size() <= 1000
+        && data.createdAt is timestamp;
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if true;
+      allow create: if isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(reviewId) && isAdmin();
+    }
+  }
+}

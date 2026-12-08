@@ -1,0 +1,6 @@
+{
+  "name": "MISSION 3026: THE FUTURE ESCAPE — Zephyr Reviews",
+  "description": "Parent rating and review website for MISSION 3026: THE FUTURE ESCAPE at the Zephyr school annual function.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

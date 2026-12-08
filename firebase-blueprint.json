@@ -1,0 +1,41 @@
+{
+  "entities": {
+    "Review": {
+      "title": "Review",
+      "description": "A parent review for MISSION 3026: THE FUTURE ESCAPE at the Zephyr school annual function.",
+      "type": "object",
+      "properties": {
+        "parentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the parent submitting the review."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Star rating from 0 to 5 with at most 1 decimal place (e.g., 0, 1.5, 4.5, 5)."
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Written review describing the parent's experience in the escape room."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp recorded when the review was submitted."
+        }
+      },
+      "required": ["parentName", "rating", "comment", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/reviews/{reviewId}": {
+      "schema": {
+        "$ref": "#/entities/Review"
+      },
+      "description": "Public collection of parent star ratings and written reviews for MISSION 3026: THE FUTURE ESCAPE."
+    }
+  }
+}
